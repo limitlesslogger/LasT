@@ -1,0 +1,67 @@
+flowchart TD
+  U["Users<br/>Student / Therapist / Guardian"]
+
+  subgraph INPUT["Input Layer"]
+    I1["Speech Input<br/>Audio recording"]
+    I2["Eye Movement Input<br/>Gaze and fixation data"]
+    I3["Learning Support Input<br/>Reading preferences, lens, brush, syllable help"]
+    I4["Training Content Input<br/>PDF / DOCX / TXT upload"]
+  end
+
+  subgraph CORE["Core Processing Modules"]
+    M1["Speech Evaluation Module<br/>Transcribes and checks reading attempt"]
+    M2["Eye Tracking Module<br/>Captures visual attention metrics"]
+    M3["Performance Assessment Module<br/>Combines accuracy, fluency, and visual difficulty"]
+    M4["Adaptive Learning Module<br/>Selects next letter, word, or sentence"]
+    M5["Training Document Upload and Content Generation Module<br/>Extracts words and sentences"]
+    M6["Assistive Tools and Syllabification Module<br/>Supports reading and syllable breakdown"]
+    M7["Feedback Module<br/>Generates immediate learner feedback"]
+    M8["Report Generation Module<br/>Builds progress summaries and reports"]
+  end
+
+  D["Student Data and Learning State<br/>Progress, attempts, difficulty, training content"]
+
+  subgraph OUTPUT["Output Layer"]
+    O1["Immediate Feedback Output<br/>Score, transcript, correction, guidance"]
+    O2["Adaptive Practice Output<br/>Personalized next activity"]
+    O3["Assistive Reading Output<br/>Syllables, pronunciation, reading tools"]
+    O4["Progress Report Output<br/>Dashboard and reports"]
+  end
+
+  U --> I1
+  U --> I2
+  U --> I3
+  U --> I4
+
+  I1 --> M1
+  I2 --> M2
+  I3 --> M6
+  I4 --> M5
+
+  M1 --> M3
+  M2 --> M3
+  M5 --> M4
+  M6 --> M7
+  M3 --> M4
+  M3 --> M7
+  M3 --> M8
+
+  M1 --> D
+  M2 --> D
+  M3 --> D
+  M4 --> D
+  M5 --> D
+  M8 --> D
+
+  D --> M4
+  D --> M8
+
+  M7 --> O1
+  M4 --> O2
+  M6 --> O3
+  M8 --> O4
+
+  O1 --> U
+  O2 --> U
+  O3 --> U
+  O4 --> U

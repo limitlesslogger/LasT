@@ -168,7 +168,7 @@ export const geminiLetterAttempt = async (req, res) => {
 
     if (!matched && spoken.length > 0) score = 0;
 
-    // 🎯 Normalize Gemini output → bandit reward
+    // Normalize Gemini output → bandit reward
     const reward = score >= 80 ? 1 : 0;
 
     /* =====================
