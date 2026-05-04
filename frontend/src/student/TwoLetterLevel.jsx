@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
+import { apiFetch } from "../api/api";
 
 export default function TwoLetterLevel() {
   const [word, setWord] = useState("");
@@ -9,18 +10,11 @@ export default function TwoLetterLevel() {
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
 
-  const token = localStorage.getItem("token");
-
   const loadWord = async () => {
     try {
-      const res = await fetch("http://localhost:5001/api/twoletterwords/next", {
+      const data = await apiFetch("/api/twoletterwords/next", {
         method: "GET",
-        credentials: "include",
-        headers: {
-          ...(token && { Authorization: `Bearer ${token}` }),
-        },
       });
-      const data = await res.json();
       setWord(data.word);
       setTwoLetterWordId(data.twoLetterWordId);
       setFeedback(null);
@@ -87,16 +81,10 @@ export default function TwoLetterLevel() {
       formData.append("twoLetterWordId", twoLetterWordId);
       formData.append("expected", word);
 
-      const res = await fetch("http://localhost:5001/api/twoletterwords/attempt", {
+      const data = await apiFetch("/api/twoletterwords/attempt", {
         method: "POST",
-        credentials: "include",
-        headers: {
-          ...(token && { Authorization: `Bearer ${token}` }),
-        },
         body: formData,
       });
-
-      const data = await res.json();
       setFeedback(data);
       setStatus("");
 

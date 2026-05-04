@@ -130,18 +130,10 @@ export default function LetterLevelGemini() {
       formData.append("letter", letter.toLowerCase());
       formData.append("audio", audioBlob, "recording.webm");
 
-      const res = await fetch("http://localhost:5001/api/letters/attempt", {
+      const data = await apiFetch("/api/letters/attempt", {
         method: "POST",
         body: formData,
-        credentials: "include", // 🔑 REQUIRED
       });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Attempt failed");
-      }
-
-      const data = await res.json();
 
       setScore(data.score);
       setStatus(data.message);

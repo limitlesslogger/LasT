@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { useNavigate, useOutletContext } from "react-router-dom";
 import { apiFetch } from "../api/api";
 import ReadingLens from "./ReadingLens";
 import { computeVisualHesitationScore } from "../utils/visionUtils";
@@ -24,6 +24,7 @@ import {
 } from "../utils/syllabify";
 
 function SentenceLevel() {
+  const navigate = useNavigate();
   const outletContext = useOutletContext();
   const readingStyle = outletContext?.readingStyle;
   const setLivePreference = outletContext?.setLivePreference;
@@ -38,6 +39,7 @@ function SentenceLevel() {
   const [spoken, setSpoken] = useState("");
   const [shownAt, setShownAt] = useState(null);
   const [feedback, setFeedback] = useState(null);
+  const [loadError, setLoadError] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [selectedWord, setSelectedWord] = useState("");
   const [selectedSyllables, setSelectedSyllables] = useState([]);
@@ -121,6 +123,7 @@ function SentenceLevel() {
     try {
       const res = await apiFetch("/api/sentences/next");
       console.log("✅ Sentence loaded:", res);
+      setLoadError("");
       setSentence(res.sentence);
       setPaintedWords({});
       setSentenceId(res.sentenceId);
@@ -136,7 +139,23 @@ function SentenceLevel() {
       setShownAt(Date.now());
     } catch (error) {
       console.error("❌ Failed to load sentence:", error);
-      setSentence("Error loading sentence. Please refresh.");
+      const message =
+        error?.message || "Unable to load a sentence right now.";
+      setLoadError(message);
+      setSentence(null);
+      setSentenceId(null);
+      setFocusWords([]);
+      setSourceDocTitle("");
+      setFeedback(null);
+
+      if (
+        message === "Not authorized" ||
+        message === "Token invalid" ||
+        message === "User not found"
+      ) {
+        localStorage.removeItem("user");
+        navigate("/login", { replace: true });
+      }
     }
   };
 
@@ -367,6 +386,19 @@ function SentenceLevel() {
   /* =========================
      UI
   ========================== */
+  if (loadError)
+    return (
+      <div
+        style={{
+          ...styles.loading,
+          color: "#b91c1c",
+          fontFamily: readingStyle?.fontFamily || styles.page.fontFamily,
+        }}
+      >
+        {loadError}
+      </div>
+    );
+
   if (!sentence)
     return (
       <div

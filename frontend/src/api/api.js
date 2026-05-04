@@ -1,31 +1,68 @@
-export const apiFetch = (url, options = {}) => {
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+
+export const buildApiUrl = (url = "") => {
+  if (/^https?:\/\//i.test(url)) {
+    return url;
+  }
+
+  if (!url.startsWith("/")) {
+    return `${API_BASE_URL}/${url}`;
+  }
+
+  return `${API_BASE_URL}${url}`;
+};
+
+const parseResponseBody = async (response) => {
+  const contentType = response.headers.get("content-type") || "";
+
+  if (contentType.includes("application/json")) {
+    return response.json();
+  }
+
+  const text = await response.text();
+  return text ? { message: text } : null;
+};
+
+export const apiFetch = async (url, options = {}) => {
   const isFormData = options?.body instanceof FormData;
   const headers = {
     ...(isFormData ? {} : { "Content-Type": "application/json" }),
     ...(options.headers || {}),
   };
 
-  return fetch(`http://localhost:5001${url}`, {
-    credentials: "include",
-    headers,
-    ...options,
-  }).then(async (res) => {
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data?.message || data?.error || "Request failed");
-    }
-    return data;
-  });
+  let response;
+
+  try {
+    response = await fetch(buildApiUrl(url), {
+      credentials: "include",
+      headers,
+      ...options,
+    });
+  } catch (error) {
+    throw new Error(
+      "Unable to reach the server. Please make sure the backend is running."
+    );
+  }
+
+  const data = await parseResponseBody(response);
+
+  if (!response.ok) {
+    throw new Error(
+      data?.message || data?.error || "Request failed"
+    );
+  }
+
+  return data;
 };
 
 // Download functions for reports
 export const downloadStudentReport = async (studentId, reportType, timeframe = 30) => {
-  const response = await fetch(`http://localhost:5001/api/therapist/students/${studentId}/report/${reportType}/download?timeframe=${timeframe}`, {
+  const response = await fetch(buildApiUrl(`/api/therapist/students/${studentId}/report/${reportType}/download?timeframe=${timeframe}`), {
     credentials: "include",
   });
 
   if (!response.ok) {
-    const errorData = await response.json();
+    const errorData = await parseResponseBody(response);
     throw new Error(errorData?.message || "Download failed");
   }
 

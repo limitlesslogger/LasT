@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { apiFetch } from "../api/api";
 
 export default function Signup() {
   const [formData, setFormData] = useState({
@@ -25,20 +26,10 @@ export default function Signup() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/auth/register", {
+      const data = await apiFetch("/api/auth/register", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify(formData),
-        credentials: "include",
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Registration failed");
-      }
 
       // Store user data in localStorage
       localStorage.setItem("user", JSON.stringify(data));

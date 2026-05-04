@@ -36,6 +36,7 @@ export default function WordLevel() {
   const [feedback, setFeedback] = useState(null);
   const [isRecording, setIsRecording] = useState(false);
   const [paintedLetters, setPaintedLetters] = useState({});
+  const [loadError, setLoadError] = useState("");
 
   const mediaRecorderRef = useRef(null);
   const chunksRef = useRef([]);
@@ -47,20 +48,28 @@ export default function WordLevel() {
      Load next word
   ========================== */
   const loadWord = async () => {
-    const res = await apiFetch("/api/words/next");
-    console.log("Loaded word: ", res.word);
-    setWord(res.word);
-    setPaintedLetters({});
-    setSourceSentence(res.sourceSentence || "");
-    setSourceDocTitle(res.sourceDocTitle || "");
-    const s = await splitIntoSyllables(res.word || "");
-    setSyllables(s);
-    setPronunciation(getGoogleStylePronunciation(s));
+    try {
+      const res = await apiFetch("/api/words/next");
+      console.log("Loaded word: ", res.word);
+      setLoadError("");
+      setWord(res.word);
+      setPaintedLetters({});
+      setSourceSentence(res.sourceSentence || "");
+      setSourceDocTitle(res.sourceDocTitle || "");
+      const s = await splitIntoSyllables(res.word || "");
+      setSyllables(s);
+      setPronunciation(getGoogleStylePronunciation(s));
 
-    setWordId(res.wordId);
-    setFeedback(null);
-    setSpoken("");
-    setShownAt(Date.now());
+      setWordId(res.wordId);
+      setFeedback(null);
+      setSpoken("");
+      setShownAt(Date.now());
+    } catch (error) {
+      console.error("Failed to load word:", error);
+      setLoadError(error?.message || "Unable to load a word right now.");
+      setWord(null);
+      setFeedback(null);
+    }
   };
 
   useEffect(() => {
@@ -134,16 +143,10 @@ export default function WordLevel() {
         form.append("expected", currentWord);
         form.append("responseTimeMs", responseTimeMs);
 
-        const res = await fetch(
-          "http://localhost:5001/api/words/attempt-audio",
-          {
-            method: "POST",
-            credentials: "include",
-            body: form,
-          },
-        );
-
-        const data = await res.json();
+        const data = await apiFetch("/api/words/attempt-audio", {
+          method: "POST",
+          body: form,
+        });
         setFeedback(data);
         if (data?.transcript) setSpoken(data.transcript);
         speakFeedback(data);
@@ -176,6 +179,7 @@ export default function WordLevel() {
   /* =========================
      Render
   ========================== */
+  if (loadError) return <div style={styles.loading}>{loadError}</div>;
   if (!word) return <div style={styles.loading}>Loading…</div>;
   const speakFeedback = (feedback) => {
     if (!("speechSynthesis" in window) || !feedback) return;

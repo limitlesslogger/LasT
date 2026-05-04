@@ -1,6 +1,6 @@
 import { useState } from "react";
-
 import { useNavigate, Link } from "react-router-dom";
+import { apiFetch } from "../api/api";
 
 export default function Login() {
 
@@ -25,20 +25,10 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/auth/login", {
+      const data = await apiFetch("/api/auth/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
         body: JSON.stringify(formData),
-        credentials: "include",
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Login failed");
-      }
 
       // Store user data in localStorage (response has id, name, email, role)
       localStorage.setItem("user", JSON.stringify(data));
